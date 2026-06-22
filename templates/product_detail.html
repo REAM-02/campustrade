@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <title>Product - {{ product.name }}</title>
+    <style>
+        /* CSS الإضافي للنظام */
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            background-color: #dc3545; 
+            color: white;
+            font-size: 0.7rem;
+            line-height: 1;
+        }
+        .icon-wrapper {
+            position: relative;
+        }
+        /* إزالة خط التسطير من اللوجو */
+        .nav-left { 
+            color: #1d1d1d; 
+            transition: opacity 0.2s;
+        }
+        .nav-left:hover {
+            opacity: 0.8;
+        }
+      .detail-container {
+        max-width: 1000px;
+        margin: 50px auto;
+        padding: 30px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+      .product-detail-img {
+        width: 100%;
+        max-height: 450px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+      .detail-price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #6c5ce7;
+        margin-top: 0;
+      }
+      .seller-info {
+        padding: 15px;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        background-color: #f8f9fa;
+        margin-top: 20px;
+      }
+      .seller-info .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .btn-book {
+        background: linear-gradient(45deg, #6c5ce7, #a363d9);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+      }
+      .btn-book:hover {
+        transform: translateY(-2px);
+      }
+      .btn-message {
+        border: 2px solid #6c5ce7;
+        color: #6c5ce7;
+        background: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="navbar">
+      <!-- Left Logo (تم تحويله إلى رابط) -->
+      <a href="{{ url_for('home') }}" class="nav-left" style="text-decoration: none;">
+        <img src="{{ url_for('static', filename='logo.jpeg') }}" class="logo" alt="Logo" />
+        <span class="brand">CampusTrade</span>
+      </a>
+       <!-- Center Search Bar -->
+<div class="nav-center">
+  <form action="/search" method="GET" class="search-box" style="display: flex; align-items: center;">
+      <span class="search-icon">🔍</span>
+      <input 
+          type="text" 
+          name="query"
+          placeholder="Search products..." 
+          required 
+          style="border: none; outline: none; background: none; margin-left: 5px;"
+      />
+  </form>
+</div>
+      <!-- Right Icons -->
+      <div class="nav-right">
+        {% if current_user.is_authenticated %}
+            <!-- رابط إضافة منتج -->
+            <a href="{{ url_for('list_product') }}" class="add-btn" style="text-decoration: none;"><i class="fas fa-plus"></i></a>
+            
+            <!-- أيقونة الإشعارات -->
+            <a href="{{ url_for('notifications') }}" class="icon-wrapper icon text-dark me-2" style="text-decoration: none;">
+                <i class="fas fa-bell"></i>
+                {% if current_user.unread_notifications_count > 0 %}
+                    <span class="notification-badge">{{ current_user.unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+            
+            <a href="{{ url_for('inbox') }}" class="icon" style="text-decoration: none; color: #1d1d1d;">💬</a>
+            <a href="{{ url_for('profile', user_id=current_user.id) }}" class="icon" style="text-decoration: none; color: #1d1d1d;">👤</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-danger ms-3" style="border-radius: 50px;">Logout</a>
+        {% else %}
+            <!-- للمستخدمين غير المسجلين دخول -->
+            <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline-secondary ms-3" style="border-radius: 50px; border-color: #6c5ce7; color: #6c5ce7;">Sign In</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- رسائل الفلاش -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} text-center mb-0">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="container detail-container">
+        <div class="row">
+            <!-- Product Image -->
+            <div class="col-md-6 mb-4 mb-md-0">
+                <img 
+                    src="{{ url_for('static', filename=product.image_url) }}" 
+                    alt="{{ product.name }}" 
+                    class="product-detail-img"
+                />
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-6">
+                <!-- Status Badge -->
+                {% if product.status == 'Sold' %}
+                    <span class="badge bg-danger fs-6 mb-2">SOLD</span>
+                {% elif product.status == 'Active' %}
+                    <span class="badge bg-success fs-6 mb-2">AVAILABLE</span>
+                {% endif %}
+
+                <h1 class="mb-3">{{ product.name }}</h1>
+                <p class="detail-price mb-4">SAR{{ "%.2f"|format(product.price) }}</p>
+
+                <!-- Key Info -->
+                <div class="mb-4">
+                    <p class="mb-2"><i class="fas fa-tag me-2 text-primary"></i> **Category:** {{ product.category }}</p>
+                    <p class="mb-2">
+                        <i class="fas fa-clipboard-list me-2 text-primary"></i> **Condition:** {% if product.condition == 'Like New' %}
+                            <span class="badge bg-success">{{ product.condition }}</span>
+                        {% elif product.condition == 'Good' %}
+                            <span class="badge bg-warning text-dark">{{ product.condition }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ product.condition }}</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-2"><i class="fas fa-university me-2 text-primary"></i> **Seller Major:** {{ product.seller.major }}</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> **Seller Location:** {{ product.seller.location }}</p>
+                </div>
+
+                <!-- Description -->
+                <h4 class="mt-4 mb-3 border-bottom pb-2">Description</h4>
+                <p class="text-muted">{{ product.description }}</p>
+                
+                <!-- Seller Info -->
+                <div class="seller-info d-flex align-items-center mb-4">
+                    <img 
+                        src="https://placehold.co/50x50/e9ecef/495057?text={{ product.seller.full_name[0] }}" 
+                        alt="Seller Avatar" 
+                        class="avatar me-3"
+                    />
+                    <div>
+                        <small class="text-muted">Listed by:</small>
+                        <!-- ربط اسم البائع بصفحة البروفايل الخاصة به -->
+                        <a href="{{ url_for('profile', user_id=product.seller.id) }}" style="text-decoration: none;">
+                            <h5 class="mb-0 text-dark">{{ product.seller.full_name }}</h5>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-3">
+                    {% if current_user.is_authenticated and product.seller_id != current_user.id and product.status == 'Active' %}
+                        <!-- زر الحجز (Book Now) -->
+                        <form method="POST" action="{{ url_for('book_product', product_id=product.id) }}">
+                            <button type="submit" class="btn btn-book text-white w-100">
+                                <i class="fas fa-handshake me-2"></i> Initiate Contact & Book
+                            </button>
+                        </form>
+                        <!-- زر المراسلة (Placeholder) -->
+                        <a href="{{ url_for('chat', other_user_id=product.seller.id) }}" class="btn btn-message w-100">
+                            <i class="fas fa-comments me-2"></i> Message Seller
+                        </a>
+                    {% elif product.seller_id == current_user.id %}
+                         <!-- رسالة إذا كان هو البائع -->
+                         <button class="btn btn-light text-muted w-100" disabled>
+                            <i class="fas fa-user-tag me-2"></i> This is your listing
+                         </button>
+                         <a href="{{ url_for('profile', user_id=current_user.id) }}" class="btn btn-sm btn-outline-secondary w-100">Manage Listing</a>
+                    {% else %}
+                        <!-- للمستخدمين غير المسجلين دخول -->
+                        <a href="{{ url_for('login') }}" class="btn btn-book text-white w-100">
+                            <i class="fas fa-lock me-2"></i> Login to Book Item
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row py-4">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p>&copy; 2025 CampusTrade. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <p>Made with <i class="fas fa-heart text-danger"></i> by <a href="#">CampusTrade</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

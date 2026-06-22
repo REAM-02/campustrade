@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusTrade - Sign Up</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        /* ستايل خاص بالإشعارات لضمان ظهوره بشكل صحيح */
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            background-color: #dc3545; /* أحمر */
+            color: white;
+            font-size: 0.7rem;
+            line-height: 1;
+        }
+        .icon-wrapper {
+            position: relative;
+        }
+    </style>
+</head>
+
+<body id="sign_up">
+  <!-- Header -->
+ <header class="navbar">
+  <a href="{{ url_for('home') }}" class="nav-left">
+    <img src="{{ url_for('static', filename='logo.jpeg') }}" class="logo" alt="Logo" />
+    <span class="brand">CampusTrade</span>
+  </a>
+</header>
+
+  <!-- Sign Up Form Container -->
+  <div class="signup-container">
+    <div class="signup-card">
+      <h2>Create Your Account</h2>
+      
+      <!-- رسائل الفلاش (Flash Messages) من Flask -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- النموذج يرسل البيانات إلى مسار /register بـ method="POST" -->
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="input-group">
+          <label>University Email</label>
+          <!-- (Pattern) للتحقق من qu.edu.sa -->
+          <input 
+            type="email" 
+            name="email" 
+            placeholder="name@qu.edu.sa" 
+            pattern=".+@qu\.edu\.sa$" 
+            title="Registration requires a valid Qassim University email ending with @qu.edu.sa"
+            required
+          >
+        </div>
+        
+        <!-- حقل الموقع -->
+        <div class="input-group">
+          <label>Location (Campus Area)</label>
+          <select name="location" class="form-select" required style="border-radius: 14px; padding: 14px 15px; border: 1px solid #e0e0ff; background: #f3f3ff; font-size: 15px;">
+              <option value="" disabled selected>Select your Location</option>
+              <option value="Al-Rass">الرس - Al-Rass</option>
+              <option value="Mulayda">مليداء - Mulayda</option>
+              <option value="Unaizah">عنيزة - Unaizah</option>
+          </select>
+        </div>
+        <!-- نهاية حقل الموقع -->
+
+        <!-- حقل التخصص -->
+        <div class="input-group">
+          <label>Major (Your Study Field)</label>
+          <select name="major" class="form-select" required style="border-radius: 14px; padding: 14px 15px; border: 1px solid #e0e0ff; background: #f3f3ff; font-size: 15px;">
+              <option value="" disabled selected>Select your Major</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Medicine">Medicine</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Business">Business Administration</option>
+              <option value="Arts & Humanities">Arts & Humanities</option>
+              <option value="Education">Education</option>
+              <option value="General">Other / General</option>
+          </select>
+        </div>
+        <!-- نهاية حقل التخصص -->
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter a strong password" required>
+        </div>
+
+        <!-- زر التسجيل - تم تحويله إلى زر إرسال (Submit) -->
+        <button type="submit" class="btn btn-primary w-100">Create Account</button>
+
+        <p class="login-text mt-3">
+          Already have an account?
+          <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+      </form>
+    </div>
+  </div>
+  <footer>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row py-4">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p>&copy; 2025 CampusTrade. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <p>Made with <i class="fas fa-heart text-danger"></i> by <a href="#">CampusTrade</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

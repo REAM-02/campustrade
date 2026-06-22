@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusTrade - Sign In</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        /* ستايل خاص بالإشعارات لضمان ظهوره بشكل صحيح */
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            background-color: #dc3545; /* أحمر */
+            color: white;
+            font-size: 0.7rem;
+            line-height: 1;
+        }
+        .icon-wrapper {
+            position: relative;
+        }
+        
+    </style>
+  </head>
+
+<body  id="sign_up">
+  <!-- Header -->
+ <header class="navbar">
+  <a href="{{ url_for('home') }}" class="nav-left">
+    <img src="{{ url_for('static', filename='logo.jpeg') }}" class="logo" alt="Logo" />
+    <span class="brand">CampusTrade</span>
+  </a>
+</header>
+
+  <!-- Sign In Form Container -->
+  <div class="signup-container">
+    <div class="signup-card">
+      <h2>Welcome Back!</h2>
+
+      <!-- رسائل الفلاش (Flash Messages) من Flask -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- النموذج يرسل البيانات إلى مسار /login بـ method="POST" -->
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="input-group">
+          <label>University Email</label>
+          <input type="email" name="email" placeholder="name@university.edu" required>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <!-- زر تسجيل الدخول -->
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        
+        <p class="login-text mt-3">
+          Don't have an account?
+          <a href="{{ url_for('register') }}">Create one here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+  <footer><!-- Footer Bottom -->
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row py-4">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p>&copy; 2025 CampusTrade. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <p>Made with <i class="fas fa-heart text-danger"></i> by <a href="#">CampusTrade</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

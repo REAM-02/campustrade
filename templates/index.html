@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- استخدام Jinja2 لربط ملف style.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <title>Home</title>
+    <style>
+        /* ستايل بسيط للإشعار */
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 0px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            background-color: #dc3545; /* أحمر */
+            color: white;
+            font-size: 0.7rem;
+            line-height: 1;
+        }
+        .icon-wrapper {
+            position: relative;
+        }
+    </style>
+  </head>
+  <body>
+    <header class="navbar" >
+      <!-- Left Logo -->
+      <div class="nav-left">
+        <!-- استخدام Jinja2 لربط ملف الصورة -->
+        <img src="{{ url_for('static', filename='logo.jpeg') }}" class="logo" alt="Logo" />
+        <span class="brand">CampusTrade</span>
+      </div>
+
+      <!-- Center Search Bar -->
+<div class="nav-center">
+  <form action="/search" method="GET" class="search-box" style="display: flex; align-items: center;">
+      <span class="search-icon">🔍</span>
+      <input 
+          type="text" 
+          name="query"
+          placeholder="Search products..." 
+          required 
+          style="border: none; outline: none; background: none; margin-left: 5px;"
+      />
+  </form>
+</div>
+
+
+      <!-- Right Icons (تحديث الروابط حسب حالة الدخول) -->
+      <div class="nav-right">
+       <a href="{{ url_for('list_product') }}" class="add-btn" style="text-decoration: none;"><i class="fas fa-plus"></i></a>
+        
+        <!-- أيقونة الإشعارات -->
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('notifications') }}" class="icon-wrapper icon text-dark me-2" style="text-decoration: none;">
+                <i class="fas fa-bell"></i>
+                {% if current_user.unread_notifications_count > 0 %}
+                    <span class="notification-badge">{{ current_user.unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('inbox') }}" class="icon" style="text-decoration: none; color: #1d1d1d;">💬</a>
+        
+        <!-- منطق عرض أيقونة الملف الشخصي أو زر الدخول -->
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('profile', user_id=current_user.id) }}" class="icon" style="text-decoration: none; color: #1d1d1d;">👤</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-sm btn-danger ms-3" style="border-radius: 50px;">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline-secondary ms-3" style="border-radius: 50px; border-color: #6c5ce7; color: #6c5ce7;">Sign In</a>
+        {% endif %}
+      </div>
+    </header>
+    
+   
+
+    <!-- رسائل الفلاش (Flash Messages) من Flask -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} text-center mb-0">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="hero-section">
+      <!-- Background Shapes -->
+      <div class="hero-shape shape-1"></div>
+      <div class="hero-shape shape-2"></div>
+
+      <div class="container">
+        <div class="row align-items-center">
+          <!-- Hero Content -->
+          <div class="col-lg-6 hero-content">
+            <h1 class="hero-title">
+              <span class="title-dark">Buy & Sell with Your</span><br />
+              <span class="title-gradient">Campus Community</span>
+            </h1>
+            <p class="hero-subtitle">
+              CampusTrade is the safe, easy way for students to buy and sell
+              academic supplies, electronics, and dorm essentials. University
+              email verification ensures you're trading with trusted peers.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="hero-buttons">
+              <a href="{{ url_for('marketplace') }}" class="btn btn-primary me-3">Start Browsing</a>
+              <a href="{{ url_for('list_product') }}" class="btn btn-outline"
+                >Sell now<i class="fas fa-play ms-2"></i
+              ></a>
+            </div>
+
+            <!-- Stats -->
+            <div class="hero-stats row">
+              <div class="col-4">
+                <div class="stat-item">
+                  <div class="stat-number">3.4k+</div>
+                  <div class="stat-label">Active Users</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="stat-item">
+                  <div class="stat-number">82%</div>
+                  <div class="stat-label">Satisfaction</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="stat-item">
+                  <div class="stat-number">24/7</div>
+                  <div class="stat-label">Support</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Image -->
+          <div class="col-lg-6 hero-image">
+            <img
+              src="{{ url_for('static', filename='cart.jpeg') }}"
+              alt="Platform Dashboard"
+              class="hero-image-main"
+            />
+
+            <!-- Floating Cards -->
+            <div class="floating-card card-1">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-star text-warning me-2"></i>
+                <span>4.1 Rating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+                <section class="safety-section py-5 bg-light">
+              <div class="container">
+                <h2 class="text-center mb-4">Your Safety is Our Priority</h2>
+                <p class="text-center mb-5">
+                  Every user must verify their university email address to
+                  create a secure and trusted community.
+                </p>
+                <div class="row text-center">
+                  <div class="col-md-4 mb-4">
+                    <i class="fas fa-envelope fa-2x text-primary mb-2"></i>
+                    <h5>University Email Only</h5>
+                    <p>Verified student accounts</p>
+                  </div>
+                  <div class="col-md-4 mb-4">
+                    <i class="fas fa-comments fa-2x text-primary mb-2"></i>
+                    <h5>Direct Messaging</h5>
+                    <p>Secure communication</p>
+                  </div>
+                  <div class="col-md-4 mb-4">
+                    <i class="fas fa-star fa-2x text-primary mb-2"></i>
+                    <h5>Community Reviews</h5>
+                    <p>Transparent ratings system</p>
+                  </div>
+                  <div class="col-md-4 mb-4">
+                    <i class="fas fa-handshake fa-2x text-primary mb-2"></i>
+                    <h5>Dispute Resolution</h5>
+                    <p>We help resolve issues</p>
+                  </div>
+                  <div class="col-md-4 mb-4">
+                    <i
+                      class="fas fa-map-marker-alt fa-2x text-primary mb-2"
+                    ></i>
+                    <h5>Campus Meetings</h5>
+                    <p>Meet safely on campus</p>
+                  </div>
+                  <div class="col-md-4 mb-4">
+                    <i
+                      class="fas fa-exclamation-triangle fa-2x text-primary mb-2"
+                    ></i>
+                    <h5>Report Bad Actors</h5>
+                    <p>Keep our community safe</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="cta-section text-center py-5">
+              <div class="container">
+                <h2 class="mb-3">Ready to Get Started?</h2>
+                <p class="mb-4">
+                  Join thousands of students already buying and selling on
+                  CampusTrade.
+                </p>
+                <!-- تحديث الروابط -->
+                <a href="{{ url_for('register') }}" class="btn btn-primary me-3 mb-2">Sign Up Now</a>
+                <a href="{{ url_for('marketplace') }}" class="btn btn-outline-secondary mb-2"
+                  >Browse as Guest</a
+                >
+              </div>
+            </section>
+     <footer class="modern-footer pt-5">
+        <div class="container footer-content">
+            <div class="row g-4 mb-5">
+                <!-- Company Info -->
+                <div class="col-lg-4 col-md-6">
+                    <a href="{{ url_for('home') }}" class="footer-logo d-block mb-4">
+                        CampusTrade<span class="text-primary">.</span>
+                    </a>
+                    <p class="text-muted mb-4">safe, easy way for students to buy and sell
+              academic supplies, electronics, and dorm essentials. University
+              email verification ensures you're trading with trusted peers.</p>
+                    <ul class="contact-info mb-4">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Qassim University, everywhere!</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>119872</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>CampusTrade.support@qu.info</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-4 col-md-6">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="quick-links">
+                        <li><a href="#">About CampusTrade</a></li>
+                        <li><a href="#">Customer Support</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-4 col-md-12">
+                    <h3 class="footer-title">Stay Connected</h3>
+                    <p class="text-muted mb-4">Subscribe to our newsletter and stay updated with the latest news and
+                        insights.</p>
+                    <form class="mb-4">
+                        <div class="mb-3">
+                            <input type="email" class="form-control newsletter-input" placeholder="Your email address">
+                        </div>
+                        <button type="submit" class="btn btn-subscribe text-white w-100">Subscribe Now</button>
+                    </form>
+                    <div class="social-links">
+                        <a href="#" class="social-icon"><i class="fab fa-x"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row py-4">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p>&copy; 2025 CampusTrade. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <p>Made with <i class="fas fa-heart text-danger"></i> by <a href="#">CampusTrade</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Bootstrap Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- External JS file -->
+    <script src="script.js"></script>
+  </body>
+</html>
